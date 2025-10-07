@@ -1,0 +1,70 @@
+function doPost(e) {
+  try {
+    // 1) Вкажи ID свого Google Sheet
+    var SHEET_ID = 'YOUR_SHEET_ID'; // ← заміни на свій
+    var SHEET_NAME = 'Responses';
+
+    var ss = SpreadsheetApp.openById(SHEET_ID);
+    var sh = ss.getSheetByName(SHEET_NAME);
+    if (!sh) sh = ss.insertSheet(SHEET_NAME);
+
+    // 2) Приймаємо дані з форми (names мають збігатися з HTML)
+    var p = e.parameter || {};
+
+    // 3) За потреби — створюємо заголовки колонок один раз
+    if (sh.getLastRow() === 0) {
+      sh.appendRow([
+        'Timestamp',
+        'Position',
+        'Stage',
+        'Comm Speed (1-5)',
+        'Stages Clarity (1-5)',
+        'Got Feedback',
+        'Relevance (1-5)',
+        'Comfort (1-5)',
+        'Improve Interview (text)',
+        'NPS (0-10)',
+        'Describe Preply (3 words)',
+        'Liked Most',
+        'Improve Most',
+        'Extra Comments'
+      ]);
+    }
+
+    // 4) Додаємо рядок із відповідями
+    sh.appendRow([
+      new Date(),
+      p.position || '',
+      p.stage || '',
+      p.comm_speed || '',
+      p.stages_clarity || '',
+      p.feedback_got || '',
+      p.relevance || '',
+      p.comfort || '',
+      p.improve_interview || '',
+      p.nps || '',
+      p.describe_words || '',
+      p.like_most || '',
+      p.improve_most || '',
+      p.extra || ''
+    ]);
+
+    // 5) Повертаємо сторінку-подяку
+    var html =
+      '<!doctype html><html><head><meta charset="utf-8"/>' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1"/>' +
+      '<title>Дякуємо!</title>' +
+      '<style>body{font-family:system-ui,Segoe UI,Arial;margin:0;padding:40px;background:#f9fafb;color:#111}'+
+      '.card{max-width:640px;margin:40px auto;background:#fff;padding:28px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.06)}'+
+      'h1{color:#2563eb;margin:0 0 10px}p{color:#374151;margin:0 0 10px}</style></head>' +
+      '<body><div class="card"><h1>Дякуємо за відгук!</h1>' +
+      '<p>Ваші відповіді збережено. Це допоможе нам покращити Preply для кандидатів 💙</p>' +
+      '</div></body></html>';
+
+    return HtmlService.createHtmlOutput(html).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  } catch (err) {
+    // у разі помилки повернемо просте повідомлення
+    return ContentService.createTextOutput('Error: ' + err)
+      .setMimeType(ContentService.MimeType.TEXT);
+  }
+}
